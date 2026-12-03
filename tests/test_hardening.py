@@ -83,3 +83,29 @@ class SettingsSaveTests(unittest.TestCase):
         data = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(data["llm"]["api_key"], "sk-live-secret-value")
         self.assertEqual(data["llm"]["model"], "gpt-test")
+
+
+from reelpress.config import mask_secret, public_settings  # noqa: E402
+
+
+class SecretMaskTests(unittest.TestCase):
+    def test_mask_does_not_leak_the_prefix(self):
+        secret = "sk-live-secret-value"
+        hint = mask_secret(secret)
+        self.assertNotIn("sk", hint)
+        self.assertNotIn(secret[:4], hint)
+        self.assertTrue(hint.endswith("ue"))
+        self.assertEqual(mask_secret("abcd"), "••••••••")
+        self.assertEqual(mask_secret(""), "")
+
+    def test_public_settings_and_save_ignore_a_masked_hint(self):
+        os.environ["REELPRESS_DATA_DIR"] = str(Path(tempfile.mkdtemp()) / "data")
+        self.addCleanup(lambda: os.environ.pop("REELPRESS_DATA_DIR", None))
+        settings = save_user_settings({"llm_api_key": "sk-live-secret-value"})
+        public = public_settings(settings)
+        hint = public["llm_api_key"]["hint"]
+        self.assertNotIn("sk-live", hint)
+        # Saving the hint back must not overwrite the real key.
+        save_user_settings({"llm_api_key": hint, "llm_model": "kept-model"})
+        data = json.loads((Path(os.environ["REELPRESS_DATA_DIR"]) / "settings.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["llm"]["api_key"], "sk-live-secret-value")

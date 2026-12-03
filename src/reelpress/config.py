@@ -297,11 +297,12 @@ def load_settings() -> Settings:
 
 
 def mask_secret(value: str) -> str:
+    """UI hint that does not leak a secret prefix."""
     if not value:
         return ""
-    if len(value) <= 4:
-        return "****"
-    return f"{value[:2]}****{value[-2:]}"
+    if len(value) <= 8:
+        return "••••••••"
+    return f"••••{value[-2:]}"
 
 
 def public_settings(settings: Settings) -> dict[str, Any]:
