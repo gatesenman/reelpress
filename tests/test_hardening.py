@@ -49,3 +49,37 @@ class ClaimPublishTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+import json, os
+from reelpress.config import load_settings, save_user_settings  # noqa: E402
+
+
+class SettingsSaveTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.data = Path(self._tmp.name) / "data"
+        self._old = os.environ.get("REELPRESS_DATA_DIR")
+        os.environ["REELPRESS_DATA_DIR"] = str(self.data)
+
+    def tearDown(self):
+        if self._old is None:
+            os.environ.pop("REELPRESS_DATA_DIR", None)
+        else:
+            os.environ["REELPRESS_DATA_DIR"] = self._old
+        self._tmp.cleanup()
+
+    def test_save_is_atomic_and_does_not_store_the_masked_hint(self):
+        settings = load_settings()
+        save_user_settings({"llm_api_key": "sk-live-secret-value"}, settings)
+        path = self.data / "settings.json"
+        self.assertFalse((self.data / "settings.json.tmp").exists())
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(data["llm"]["api_key"], "sk-live-secret-value")
+        leftover = self.data / "settings.json.tmp"
+        leftover.write_text("PARTIAL", encoding="utf-8")
+        save_user_settings({"llm_model": "gpt-test"})
+        self.assertFalse(leftover.exists())
+        data = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(data["llm"]["api_key"], "sk-live-secret-value")
+        self.assertEqual(data["llm"]["model"], "gpt-test")
