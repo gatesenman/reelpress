@@ -113,7 +113,7 @@ class SecretMaskTests(unittest.TestCase):
 
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
-from reelpress.jobs import parse_user_time  # noqa: E402
+from reelpress.jobs import is_future_publish, parse_user_time  # noqa: E402
 from reelpress.errors import ReelPressError  # noqa: E402
 
 
@@ -127,3 +127,14 @@ class ScheduleTimeTests(unittest.TestCase):
         self.assertEqual(datetime.fromisoformat(got_z), datetime(2026, 10, 10, 12, 0, tzinfo=timezone.utc))
         with self.assertRaises(ReelPressError):
             parse_user_time("not-a-time")
+
+    def test_future_publish_compares_datetimes_not_iso_strings(self):
+        past = parse_user_time("2020-01-01T00:00:00Z")
+        future = parse_user_time("2099-01-01T00:00:00Z")
+        now = datetime(2026, 12, 3, 8, 0, tzinfo=timezone.utc)
+        self.assertFalse(is_future_publish(past, now=now))
+        self.assertTrue(is_future_publish(future, now=now))
+        self.assertFalse(is_future_publish(None, now=now))
+        # Equal instants with/without microseconds must not depend on string length.
+        instant = datetime(2026, 12, 3, 8, 0, tzinfo=timezone.utc)
+        self.assertFalse(is_future_publish(instant.isoformat(), now=instant))

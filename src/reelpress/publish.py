@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 from reelpress.config import Settings
 from reelpress.errors import ReelPressError
-from reelpress.jobs import JobStore, now_iso, parse_user_time
+from reelpress.jobs import JobStore, is_future_publish, now_iso, parse_user_time
 from reelpress.models import UploadRequest, UploadResult
 from reelpress.uploaders.registry import default_uploaders
 
@@ -107,7 +107,7 @@ def schedule_or_publish(
     params["native_schedule"] = native_schedule
     when = parse_user_time(publish_at) if publish_at else None
     params["publish_at"] = when
-    future = bool(when and when > datetime.now(timezone.utc).isoformat() and not native_schedule)
+    future = bool(when and is_future_publish(when) and not native_schedule)
     if future:
         updated = store.update(
             job_id,

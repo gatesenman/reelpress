@@ -20,6 +20,22 @@ ACTIVE = {"queued", "running", "publishing"}
 
 
 
+def is_future_publish(when: str | None, now: datetime | None = None) -> bool:
+    """True when a stored UTC ISO timestamp is still in the future."""
+    if not when:
+        return False
+    try:
+        when_dt = datetime.fromisoformat(when)
+    except ValueError as exc:
+        raise ReelPressError("发布时间格式不正确。请使用 2026-10-10T20:00。") from exc
+    if when_dt.tzinfo is None:
+        when_dt = when_dt.replace(tzinfo=ZoneInfo("Asia/Shanghai"))
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
+    return when_dt > current.astimezone(timezone.utc)
+
+
 def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
