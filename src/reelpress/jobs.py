@@ -190,17 +190,19 @@ class JobStore:
 
     def claim_publish(self, job_id: str) -> bool:
         """Move a finished job to `publishing` exactly once."""
-        allowed = ("queued", "running", "succeeded", "scheduled", "publish_failed")
+        # queued/running still have no finished video, or a renderer holds them.
+        allowed = ("succeeded", "scheduled", "publish_failed")
         with self._lock:
-            row = self._conn.execute("SELECT status FROM jobs WHERE id = ?", (job_id,)).fetchone()
-            if row is None or row["status"] not in allowed:
-                return False
-            self._conn.execute(
-                "UPDATE jobs SET status = ?, stage = ?, updated_at = ? WHERE id = ?",
-                ("publishing", "publish", now_iso(), job_id),
+            cur = self._conn.execute(
+                """
+                UPDATE jobs
+                SET status = ?, stage = ?, updated_at = ?
+                WHERE id = ? AND status IN (?, ?, ?)
+                """,
+                ("publishing", "publish", now_iso(), job_id, *allowed),
             )
             self._conn.commit()
-            return True
+            return cur.rowcount == 1
 
     def due_for_publish(self, moment: datetime | None = None) -> list[Job]:
         current = (moment or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
