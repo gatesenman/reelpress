@@ -109,3 +109,21 @@ class SecretMaskTests(unittest.TestCase):
         save_user_settings({"llm_api_key": hint, "llm_model": "kept-model"})
         data = json.loads((Path(os.environ["REELPRESS_DATA_DIR"]) / "settings.json").read_text(encoding="utf-8"))
         self.assertEqual(data["llm"]["api_key"], "sk-live-secret-value")
+
+
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+from reelpress.jobs import parse_user_time  # noqa: E402
+from reelpress.errors import ReelPressError  # noqa: E402
+
+
+class ScheduleTimeTests(unittest.TestCase):
+    def test_naive_clock_is_asia_shanghai_not_host_offset(self):
+        got = parse_user_time("2026-10-10T20:00")
+        expected = datetime(2026, 10, 10, 20, 0, tzinfo=ZoneInfo("Asia/Shanghai")).astimezone(timezone.utc)
+        self.assertEqual(datetime.fromisoformat(got), expected)
+        # A Z/offset value stays an absolute instant.
+        got_z = parse_user_time("2026-10-10T12:00:00Z")
+        self.assertEqual(datetime.fromisoformat(got_z), datetime(2026, 10, 10, 12, 0, tzinfo=timezone.utc))
+        with self.assertRaises(ReelPressError):
+            parse_user_time("not-a-time")

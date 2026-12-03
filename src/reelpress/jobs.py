@@ -8,6 +8,7 @@ import threading
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any, Callable
 
@@ -16,6 +17,7 @@ from reelpress.errors import ReelPressError
 from reelpress.models import GenerateParams, PipelineResult
 
 ACTIVE = {"queued", "running", "publishing"}
+
 
 
 def now_iso() -> str:
@@ -35,7 +37,9 @@ def parse_user_time(value: str | None) -> str | None:
     except ValueError as exc:
         raise ReelPressError("发布时间格式不正确。请使用 2026-10-10T20:00。") from exc
     if parsed.tzinfo is None:
-        parsed = parsed.astimezone()
+        # Naive times from the UI are local civil time in Asia/Shanghai,
+        # not whatever timezone the host process happens to use.
+        parsed = parsed.replace(tzinfo=ZoneInfo("Asia/Shanghai"))
     return parsed.astimezone(timezone.utc).isoformat()
 
 
