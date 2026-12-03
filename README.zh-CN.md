@@ -1,0 +1,53 @@
+# 映流 ReelPress
+
+[English](README.md) · **简体中文** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Русский](README.ru.md)
+
+用大模型生成短视频，并发布到抖音、YouTube 等平台。
+
+映流 ReelPress 是一个 Python 项目（`pyproject.toml` 声明包名 `reelpress`，版本 0.1.0）。它提供 `reelpress` 命令行入口和 Web 静态资源。可选的上传支持通过 Playwright 提供。
+
+## 界面截图
+
+本仓库目前没有真实的产品界面截图，撰写本文档时也无法从软件中采集到官方界面。此处为占位说明，待有真实截图后再补充。请不要把图标、徽章或生成的模拟界面当作产品截图。
+
+## 功能特性
+
+- 提供 `reelpress` 命令行入口和 Web 静态资源。
+- 可选通过 Playwright 上传（`pip install -e ".[upload]"`）。
+
+## 运行环境
+
+Python 3.11+、FastAPI、Uvicorn 与 edge-tts。Playwright 为可选依赖。
+
+## 安装
+
+源码在仓库根目录。
+
+```bash
+pip install -e .
+reelpress --help
+# 可选：pip install -e ".[dev]" 或 ".[upload]"
+```
+
+## 技术栈
+
+- Python 3.11+
+- FastAPI
+- Uvicorn
+- edge-tts
+
+## 相关文档
+
+- [许可证](LICENSE)
+
+## 贡献
+
+欢迎通过 Issue 和 Pull Request 参与，详见 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。参与时请遵守 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
+
+## 安全
+
+请通过 [GitHub Security Advisories](https://github.com/gatesenman/reelpress/security/advisories/new) 私下报告安全漏洞，不要在公开 Issue 中报告。详见 [SECURITY.md](SECURITY.md)。
+
+## 许可证
+
+本项目使用 MIT 许可证。详见 [LICENSE](LICENSE) 文件。
