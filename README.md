@@ -8,7 +8,17 @@ ReelPress is a Python project (`pyproject.toml` declares package name `reelpress
 
 ## Screenshots
 
-This repository does not yet include real product screenshots, and no official UI capture was available when this document was written. This section is a placeholder so screenshots can be added when they exist. Please do not treat icons, badges, or generated mockups as product screenshots.
+![Studio: topic, script, aspect ratio, voice, and recent jobs](docs/screenshots/01-studio.png)
+
+*Studio: topic, script, aspect ratio, voice, and recent jobs*
+
+![Publishing accounts: YouTube, Douyin, Kuaishou, Xiaohongshu, Bilibili](docs/screenshots/02-accounts.png)
+
+*Publishing accounts: YouTube, Douyin, Kuaishou, Xiaohongshu, Bilibili*
+
+![Settings: model keys, stock providers, and YouTube API](docs/screenshots/03-settings.png)
+
+*Settings: model keys, stock providers, and YouTube API*
 
 ## Features
 

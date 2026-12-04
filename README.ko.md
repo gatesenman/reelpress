@@ -8,7 +8,17 @@ ReelPress는 Python 프로젝트입니다(`pyproject.toml`은 패키지 이름 `
 
 ## 스크린샷
 
-이 저장소에는 아직 실제 제품 스크린샷이 없으며, 이 문서를 작성할 때 공식 UI 캡처도 확보할 수 없었습니다. 이 절은 자리가 표시일 뿐이며, 실제 화면이 생기면 추가하면 됩니다. 아이콘, 배지, 생성된 목업을 제품 스크린샷으로 보지 마세요.
+![작업대: 주제, 내레이션, 화면 비율, 음성 및 최근 작업](docs/screenshots/01-studio.png)
+
+*작업대: 주제, 내레이션, 화면 비율, 음성 및 최근 작업*
+
+![게시 계정: YouTube, 더우인, 콰이쇼우, 샤오홍슈, 빌리빌리](docs/screenshots/02-accounts.png)
+
+*게시 계정: YouTube, 더우인, 콰이쇼우, 샤오홍슈, 빌리빌리*
+
+![설정: 모델 키, 소재 제공자 및 YouTube API](docs/screenshots/03-settings.png)
+
+*설정: 모델 키, 소재 제공자 및 YouTube API*
 
 ## 기능
 
