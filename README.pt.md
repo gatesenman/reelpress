@@ -8,7 +8,17 @@ O ReelPress é um projeto Python (`pyproject.toml` declara o nome de pacote `ree
 
 ## Capturas de ecrã
 
-Este repositório ainda não inclui capturas de ecrã reais do produto, e não estava disponível nenhuma captura oficial da interface quando este documento foi escrito. Esta secção é um marcador de posição para quando existirem capturas reais. Não trate ícones, crachás ou maquetes geradas como capturas do produto.
+![Estúdio: tema, texto narrado, proporção, voz e tarefas recentes](docs/screenshots/01-studio.png)
+
+*Estúdio: tema, texto narrado, proporção, voz e tarefas recentes*
+
+![Contas de publicação: YouTube, Douyin, Kuaishou, Xiaohongshu e Bilibili](docs/screenshots/02-accounts.png)
+
+*Contas de publicação: YouTube, Douyin, Kuaishou, Xiaohongshu e Bilibili*
+
+![Definições: chaves do modelo, fornecedores de material e API do YouTube](docs/screenshots/03-settings.png)
+
+*Definições: chaves do modelo, fornecedores de material e API do YouTube*
 
 ## Funcionalidades
 
