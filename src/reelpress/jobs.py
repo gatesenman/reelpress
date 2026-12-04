@@ -8,6 +8,7 @@ import threading
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any, Callable
 
@@ -16,6 +17,23 @@ from reelpress.errors import ReelPressError
 from reelpress.models import GenerateParams, PipelineResult
 
 ACTIVE = {"queued", "running", "publishing"}
+
+
+
+def is_future_publish(when: str | None, now: datetime | None = None) -> bool:
+    """True when a stored UTC ISO timestamp is still in the future."""
+    if not when:
+        return False
+    try:
+        when_dt = datetime.fromisoformat(when)
+    except ValueError as exc:
+        raise ReelPressError("发布时间格式不正确。请使用 2026-10-10T20:00。") from exc
+    if when_dt.tzinfo is None:
+        when_dt = when_dt.replace(tzinfo=ZoneInfo("Asia/Shanghai"))
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
+    return when_dt > current.astimezone(timezone.utc)
 
 
 def now_iso() -> str:
@@ -35,7 +53,9 @@ def parse_user_time(value: str | None) -> str | None:
     except ValueError as exc:
         raise ReelPressError("发布时间格式不正确。请使用 2026-10-10T20:00。") from exc
     if parsed.tzinfo is None:
-        parsed = parsed.astimezone()
+        # Naive times from the UI are local civil time in Asia/Shanghai,
+        # not whatever timezone the host process happens to use.
+        parsed = parsed.replace(tzinfo=ZoneInfo("Asia/Shanghai"))
     return parsed.astimezone(timezone.utc).isoformat()
 
 
@@ -190,17 +210,19 @@ class JobStore:
 
     def claim_publish(self, job_id: str) -> bool:
         """Move a finished job to `publishing` exactly once."""
-        allowed = ("queued", "running", "succeeded", "scheduled", "publish_failed")
+        # queued/running still have no finished video, or a renderer holds them.
+        allowed = ("succeeded", "scheduled", "publish_failed")
         with self._lock:
-            row = self._conn.execute("SELECT status FROM jobs WHERE id = ?", (job_id,)).fetchone()
-            if row is None or row["status"] not in allowed:
-                return False
-            self._conn.execute(
-                "UPDATE jobs SET status = ?, stage = ?, updated_at = ? WHERE id = ?",
-                ("publishing", "publish", now_iso(), job_id),
+            cur = self._conn.execute(
+                """
+                UPDATE jobs
+                SET status = ?, stage = ?, updated_at = ?
+                WHERE id = ? AND status IN (?, ?, ?)
+                """,
+                ("publishing", "publish", now_iso(), job_id, *allowed),
             )
             self._conn.commit()
-            return True
+            return cur.rowcount == 1
 
     def due_for_publish(self, moment: datetime | None = None) -> list[Job]:
         current = (moment or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()

@@ -297,11 +297,12 @@ def load_settings() -> Settings:
 
 
 def mask_secret(value: str) -> str:
+    """UI hint that does not leak a secret prefix."""
     if not value:
         return ""
-    if len(value) <= 4:
-        return "****"
-    return f"{value[:2]}****{value[-2:]}"
+    if len(value) <= 8:
+        return "••••••••"
+    return f"••••{value[-2:]}"
 
 
 def public_settings(settings: Settings) -> dict[str, Any]:
@@ -400,7 +401,13 @@ def save_user_settings(updates: dict[str, Any], settings: Settings | None = None
 
     current.ensure_dirs()
     payload = json.dumps(user_raw, ensure_ascii=False, indent=2)
-    user_path.write_text(payload, encoding="utf-8")
+    tmp = user_path.with_name(user_path.name + ".tmp")
+    tmp.write_text(payload, encoding="utf-8")
+    try:
+        tmp.chmod(0o600)
+    except OSError:
+        pass
+    os.replace(tmp, user_path)
     try:
         user_path.chmod(0o600)
     except OSError:
